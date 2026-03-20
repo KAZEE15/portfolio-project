@@ -1,148 +1,187 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 
-/**
- * Signature intro animation.
- * 1. Draws SMFC signature with smooth neon strokes
- * 2. Glow intensifies
- * 3. Signature settles into background position as hero content appears
- */
+const TOTAL_FRAMES = 160;
+const ANIMATION_DURATION = 3000; // 3 seconds
+
+type Phase = "loading" | "playing" | "settling" | "done";
+
+function padFrame(n: number): string {
+  return String(n).padStart(3, "0");
+}
+
 export default function SignatureAnimation({
   onComplete,
+  onSettling,
 }: {
   onComplete: () => void;
+  onSettling?: () => void;
 }) {
-  const [phase, setPhase] = useState<
-    "drawing" | "glow-pulse" | "settling" | "done"
-  >("drawing");
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const framesRef = useRef<HTMLImageElement[]>([]);
+  const rafRef = useRef<number>(0);
+  const [phase, setPhase] = useState<Phase>("loading");
+  const [loadProgress, setLoadProgress] = useState(0);
 
-  useEffect(() => {
-    // Drawing finishes → glow pulse
-    const t1 = setTimeout(() => setPhase("glow-pulse"), 3800);
-    // Glow pulse → settling/transition
-    const t2 = setTimeout(() => setPhase("settling"), 4600);
-    // Settling → done
-    const t3 = setTimeout(() => {
+  const startSettling = useCallback(() => {
+    // Signature "settles" into background position
+    setPhase("settling");
+    onSettling?.();
+    setTimeout(() => {
       setPhase("done");
       onComplete();
-    }, 5800);
+    }, 1200);
+  }, [onComplete, onSettling]);
+
+  // Preload all frames
+  useEffect(() => {
+    let loaded = 0;
+    const frames: HTMLImageElement[] = [];
+
+    for (let i = 1; i <= TOTAL_FRAMES; i++) {
+      const img = new Image();
+      img.src = `/frame-by-frame-animation/ezgif-frame-${padFrame(i)}.jpg`;
+      img.onload = () => {
+        loaded++;
+        setLoadProgress(loaded / TOTAL_FRAMES);
+        if (loaded === TOTAL_FRAMES) {
+          framesRef.current = frames;
+          setPhase("playing");
+        }
+      };
+      img.onerror = () => {
+        loaded++;
+        setLoadProgress(loaded / TOTAL_FRAMES);
+        if (loaded === TOTAL_FRAMES) {
+          framesRef.current = frames;
+          setPhase("playing");
+        }
+      };
+      frames.push(img);
+    }
+  }, []);
+
+  // Animate frames on canvas
+  useEffect(() => {
+    if (phase !== "playing") return;
+
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    const frames = framesRef.current;
+    if (!canvas || !ctx || frames.length === 0) return;
+
+    const firstFrame = frames[0];
+    canvas.width = firstFrame.naturalWidth;
+    canvas.height = firstFrame.naturalHeight;
+
+    const startTime = performance.now();
+    const msPerFrame = ANIMATION_DURATION / TOTAL_FRAMES;
+
+    const animate = (now: number) => {
+      const elapsed = now - startTime;
+      const frameIndex = Math.min(
+        Math.floor(elapsed / msPerFrame),
+        TOTAL_FRAMES - 1
+      );
+
+      const frame = frames[frameIndex];
+      if (frame?.complete && frame.naturalWidth > 0) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(frame, 0, 0);
+      }
+
+      if (frameIndex < TOTAL_FRAMES - 1) {
+        rafRef.current = requestAnimationFrame(animate);
+      } else {
+        startSettling();
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(animate);
 
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [onComplete]);
+  }, [phase, startSettling]);
 
   if (phase === "done") return null;
 
   const isSettling = phase === "settling";
-  const isGlowing = phase === "glow-pulse";
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center"
+      className="fixed inset-0 z-[100]"
       style={{
-        backgroundColor: "#09081A",
-        opacity: isSettling ? 0 : 1,
-        transform: isSettling ? "scale(0.6) translateX(20%)" : "scale(1)",
+        background: isSettling ? "transparent" : "#09081A",
         transition: isSettling
-          ? "opacity 1.2s cubic-bezier(0.4,0,0.2,1), transform 1.2s cubic-bezier(0.4,0,0.2,1)"
+          ? "background 1.2s cubic-bezier(0.4, 0, 0.2, 1)"
           : undefined,
+        pointerEvents: isSettling ? "none" : "auto",
       }}
     >
-      <style>{`
-        @keyframes strokeDraw {
-          to { stroke-dashoffset: 0; }
+      {/* Canvas wrapper — centers during playing, moves to bg position during settling */}
+      <div
+        className="absolute inset-0 flex items-center justify-center"
+        style={
+          isSettling
+            ? {
+                /* Move to where Group.png sits: right side, vertically centered, 70% width, 20% opacity */
+                transform: "translate(25%, 0) scale(0.65)",
+                opacity: 0.2,
+                transition:
+                  "transform 1.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1)",
+              }
+            : {
+                transform: "translate(0, 0) scale(1)",
+                opacity: 1,
+              }
         }
-        @keyframes glowPulse {
-          0%, 100% { filter: drop-shadow(0 0 10px rgba(84,169,243,0.6)); }
-          50% { filter: drop-shadow(0 0 30px rgba(84,169,243,1)) drop-shadow(0 0 60px rgba(84,169,243,0.5)); }
-        }
-        .sig-path {
-          fill: none;
-          stroke: #54A9F3;
-          stroke-width: 2.5;
-          stroke-linecap: round;
-          stroke-linejoin: round;
-          filter: drop-shadow(0 0 10px rgba(84,169,243,0.6));
-        }
-        .sig-path.glow-active {
-          animation: glowPulse 0.8s ease-in-out;
-        }
-        .stroke-1 { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: strokeDraw 1.2s cubic-bezier(0.25,0.1,0.25,1) 0.2s forwards; }
-        .stroke-2 { stroke-dasharray: 1500; stroke-dashoffset: 1500; animation: strokeDraw 1.0s cubic-bezier(0.25,0.1,0.25,1) 1.2s forwards; }
-        .stroke-3 { stroke-dasharray: 800;  stroke-dashoffset: 800;  animation: strokeDraw 0.8s cubic-bezier(0.25,0.1,0.25,1) 2.0s forwards; }
-        .stroke-4 { stroke-dasharray: 900;  stroke-dashoffset: 900;  animation: strokeDraw 0.9s cubic-bezier(0.25,0.1,0.25,1) 2.6s forwards; }
-      `}</style>
-
-      <svg
-        viewBox="0 0 1000 550"
-        className="w-[85vw] max-w-[850px] h-auto"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ transform: "rotate(-6deg)" }}
       >
-        {/*
-          S — Elegant flowing S with a large bottom loop.
-          Starts top-right, curves down-left forming the S body,
-          then wraps around into a large oval loop below.
-        */}
-        <path
-          className={`sig-path stroke-1 ${isGlowing ? "glow-active" : ""}`}
-          d="M200 160
-             C220 130, 260 115, 280 130
-             C310 155, 270 185, 230 210
-             C190 235, 155 260, 155 300
-             C155 340, 185 370, 230 370
-             C270 370, 300 340, 300 310
-             C300 290, 280 280, 260 295
-             C240 315, 210 380, 160 410
-             C110 440, 60 430, 50 390
-             C40 350, 70 310, 100 290"
+        <canvas
+          ref={canvasRef}
+          className="max-h-[70vh] max-w-[85vw] object-contain"
+          style={{
+            mixBlendMode: "screen",
+          }}
         />
-        {/*
-          M — Three tall elegant vertical strokes with smooth peaks,
-          slightly leaning right. Connected with graceful curves.
-        */}
-        <path
-          className={`sig-path stroke-2 ${isGlowing ? "glow-active" : ""}`}
-          d="M300 400
-             C295 340, 285 200, 300 130
-             C305 110, 315 108, 320 125
-             C340 200, 365 340, 390 230
-             C415 120, 420 105, 430 125
-             C450 200, 470 340, 495 230
-             C520 120, 525 105, 535 125
-             C545 160, 550 320, 545 400"
+      </div>
+
+      {/* Subtle glow behind signature during playback */}
+      {!isSettling && (phase === "playing" || phase === "loading") && (
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+          style={{
+            width: "min(40vw, 400px)",
+            height: "min(40vw, 400px)",
+            background:
+              "radial-gradient(circle, rgba(84, 169, 243, 0.1) 0%, transparent 70%)",
+          }}
         />
-        {/*
-          F — Tall flowing stem with elegant top curve and crossbar.
-        */}
-        <path
-          className={`sig-path stroke-3 ${isGlowing ? "glow-active" : ""}`}
-          d="M590 400
-             C588 340, 585 220, 590 150
-             C595 120, 610 105, 640 110
-             C670 115, 700 125, 730 118
-             M580 260
-             C595 258, 640 250, 670 255"
-        />
-        {/*
-          C — Large elegant open curve with a swooping entry.
-        */}
-        <path
-          className={`sig-path stroke-4 ${isGlowing ? "glow-active" : ""}`}
-          d="M870 140
-             C850 105, 810 90, 770 100
-             C720 115, 695 160, 690 220
-             C685 280, 700 340, 740 370
-             C780 400, 830 380, 860 340
-             C880 310, 875 285, 855 295
-             C835 310, 830 340, 850 360"
-        />
-      </svg>
+      )}
+
+      {/* Progress bar during loading */}
+      {phase === "loading" && (
+        <div className="absolute bottom-10 left-1/2 z-10 h-[2px] w-32 -translate-x-1/2 overflow-hidden rounded-full bg-white/10">
+          <div
+            className="h-full rounded-full bg-accent/60"
+            style={{
+              width: `${loadProgress * 100}%`,
+              transition: "width 0.1s linear",
+            }}
+          />
+        </div>
+      )}
+
+      {/* Skip button */}
+      {!isSettling && (
+        <button
+          onClick={startSettling}
+          className="absolute bottom-16 left-1/2 z-10 -translate-x-1/2 text-xs tracking-widest text-white/20 uppercase transition-colors hover:text-white/50"
+        >
+          Skip
+        </button>
+      )}
     </div>
   );
 }

@@ -1,3 +1,6 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
 export default function ContactPage() {
   return (
     <section className="mx-auto max-w-3xl px-6 py-16">
@@ -23,68 +26,68 @@ export default function ContactPage() {
       </div>
 
       {/* Contact Form */}
-      <div className="mt-10 glow-border rounded-2xl bg-box/20 p-8">
-        <h2 className="mb-6 text-lg font-semibold">
-          Let&apos;s <span className="text-accent">Work Together!</span>
-        </h2>
+      <Card className="mt-10 glow-border bg-box/20 border-none">
+        <CardHeader>
+          <CardTitle className="text-lg">
+            Let&apos;s <span className="text-accent">Work Together!</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form className="space-y-5">
+            <div>
+              <label htmlFor="name" className="mb-1 block text-sm text-muted">
+                Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                placeholder="Your name"
+                className="w-full rounded-lg border border-box bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 focus:border-accent focus:outline-none"
+              />
+            </div>
 
-        <form className="space-y-5">
-          <div>
-            <label htmlFor="name" className="mb-1 block text-sm text-muted">
-              Name
-            </label>
-            <input
-              id="name"
-              type="text"
-              placeholder="Your name"
-              className="w-full rounded-lg border border-box bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 focus:border-accent focus:outline-none"
-            />
-          </div>
+            <div>
+              <label htmlFor="email" className="mb-1 block text-sm text-muted">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                placeholder="your@email.com"
+                className="w-full rounded-lg border border-box bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 focus:border-accent focus:outline-none"
+              />
+            </div>
 
-          <div>
-            <label htmlFor="email" className="mb-1 block text-sm text-muted">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              placeholder="your@email.com"
-              className="w-full rounded-lg border border-box bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 focus:border-accent focus:outline-none"
-            />
-          </div>
+            <div>
+              <label htmlFor="subject" className="mb-1 block text-sm text-muted">
+                Subject
+              </label>
+              <input
+                id="subject"
+                type="text"
+                placeholder="Subject"
+                className="w-full rounded-lg border border-box bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 focus:border-accent focus:outline-none"
+              />
+            </div>
 
-          <div>
-            <label htmlFor="subject" className="mb-1 block text-sm text-muted">
-              Subject
-            </label>
-            <input
-              id="subject"
-              type="text"
-              placeholder="Subject"
-              className="w-full rounded-lg border border-box bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 focus:border-accent focus:outline-none"
-            />
-          </div>
+            <div>
+              <label htmlFor="message" className="mb-1 block text-sm text-muted">
+                Message
+              </label>
+              <textarea
+                id="message"
+                rows={5}
+                placeholder="Your message..."
+                className="w-full rounded-lg border border-box bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 focus:border-accent focus:outline-none resize-none"
+              />
+            </div>
 
-          <div>
-            <label htmlFor="message" className="mb-1 block text-sm text-muted">
-              Message
-            </label>
-            <textarea
-              id="message"
-              rows={5}
-              placeholder="Your message..."
-              className="w-full rounded-lg border border-box bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 focus:border-accent focus:outline-none resize-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full rounded-lg bg-accent py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            Send Message
-          </button>
-        </form>
-      </div>
+            <Button type="submit" className="w-full bg-accent py-3 text-white hover:bg-accent/90">
+              Send Message
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </section>
   );
 }

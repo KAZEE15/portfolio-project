@@ -1,3 +1,6 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+
 export default function AboutPage() {
   return (
     <>
@@ -6,15 +9,17 @@ export default function AboutPage() {
         <h1 className="text-3xl font-bold">
           ABOUT <span className="text-accent">ME</span>
         </h1>
-        <div className="mt-6 glow-border rounded-2xl bg-box/20 p-8">
-          <p className="leading-relaxed text-muted">
-            I&apos;m a passionate web developer and AI engineer from the
-            Philippines, dedicated to creating beautiful, functional, and
-            accessible digital experiences. With a strong foundation in modern
-            web technologies and a keen eye for design, I bring ideas to life
-            through clean code and thoughtful interfaces.
-          </p>
-        </div>
+        <Card className="mt-6 glow-border bg-box/20 border-none">
+          <CardContent>
+            <p className="leading-relaxed text-muted">
+              I&apos;m a passionate web developer and AI engineer from the
+              Philippines, dedicated to creating beautiful, functional, and
+              accessible digital experiences. With a strong foundation in modern
+              web technologies and a keen eye for design, I bring ideas to life
+              through clean code and thoughtful interfaces.
+            </p>
+          </CardContent>
+        </Card>
       </section>
 
       {/* ── Academic Journey ── */}
@@ -41,17 +46,19 @@ export default function AboutPage() {
               period: "2018 – 2020",
             },
           ].map((item) => (
-            <div
+            <Card
               key={item.school}
-              className="glow-border flex items-start gap-4 rounded-xl bg-box/20 p-6"
+              className="glow-border bg-box/20 border-none"
             >
-              <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-accent" />
-              <div>
-                <h3 className="font-semibold">{item.school}</h3>
-                <p className="text-sm text-muted">{item.details}</p>
-                <p className="mt-1 text-xs text-accent">{item.period}</p>
-              </div>
-            </div>
+              <CardContent className="flex items-start gap-4">
+                <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-accent" />
+                <div>
+                  <h3 className="font-semibold">{item.school}</h3>
+                  <p className="text-sm text-muted">{item.details}</p>
+                  <p className="mt-1 text-xs text-accent">{item.period}</p>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       </section>
@@ -64,47 +71,47 @@ export default function AboutPage() {
 
         <div className="grid gap-8 sm:grid-cols-2">
           {/* Design & Creative Tools */}
-          <div className="glow-border rounded-2xl bg-box/20 p-6">
-            <h3 className="mb-4 font-semibold">Design &amp; Creative Tools</h3>
-            <div className="flex flex-wrap gap-2">
-              {["Figma", "Adobe XD", "Photoshop", "Illustrator", "Canva"].map(
-                (skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-full bg-box px-3 py-1 text-xs font-medium text-accent"
-                  >
-                    {skill}
-                  </span>
-                )
-              )}
-            </div>
-          </div>
+          <Card className="glow-border bg-box/20 border-none">
+            <CardHeader>
+              <CardTitle>Design &amp; Creative Tools</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-2">
+                {["Figma", "Adobe XD", "Photoshop", "Illustrator", "Canva"].map(
+                  (skill) => (
+                    <Badge key={skill} variant="secondary" className="bg-box text-accent">
+                      {skill}
+                    </Badge>
+                  )
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Web Development & Engineering */}
-          <div className="glow-border rounded-2xl bg-box/20 p-6">
-            <h3 className="mb-4 font-semibold">
-              Web Development &amp; Engineering
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {[
-                "React",
-                "Next.js",
-                "TypeScript",
-                "Tailwind CSS",
-                "Node.js",
-                "Python",
-                "PostgreSQL",
-                "MongoDB",
-              ].map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-full bg-box px-3 py-1 text-xs font-medium text-accent"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
+          <Card className="glow-border bg-box/20 border-none">
+            <CardHeader>
+              <CardTitle>Web Development &amp; Engineering</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  "React",
+                  "Next.js",
+                  "TypeScript",
+                  "Tailwind CSS",
+                  "Node.js",
+                  "Python",
+                  "PostgreSQL",
+                  "MongoDB",
+                ].map((skill) => (
+                  <Badge key={skill} variant="secondary" className="bg-box text-accent">
+                    {skill}
+                  </Badge>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </section>
     </>

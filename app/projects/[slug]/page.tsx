@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { projects } from "@/lib/data";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -53,12 +55,9 @@ export default async function ProjectDetailPage({ params }: Props) {
             <p className="text-sm text-muted">Made with:</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {project.madeWith.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-full bg-box px-3 py-1 text-xs font-medium text-accent"
-                >
+                <Badge key={tech} variant="secondary" className="bg-box text-accent">
                   {tech}
-                </span>
+                </Badge>
               ))}
             </div>
           </div>
@@ -105,23 +104,23 @@ export default async function ProjectDetailPage({ params }: Props) {
           </h3>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((fp) => (
-              <Link
-                key={fp.slug}
-                href={`/projects/${fp.slug}`}
-                className="glow-border group overflow-hidden rounded-xl bg-box/20 transition-transform hover:scale-[1.02]"
-              >
-                <div className="relative aspect-video w-full bg-box/40">
-                  <Image
-                    src={fp.thumbnail}
-                    alt={fp.title}
-                    fill
-                    className="object-cover"
-                    sizes="25vw"
-                  />
-                </div>
-                <p className="p-3 text-xs font-medium group-hover:text-accent transition-colors">
-                  {fp.title}
-                </p>
+              <Link key={fp.slug} href={`/projects/${fp.slug}`}>
+                <Card className="glow-border group overflow-hidden bg-box/20 border-none transition-transform hover:scale-[1.02]">
+                  <div className="relative aspect-video w-full bg-box/40">
+                    <Image
+                      src={fp.thumbnail}
+                      alt={fp.title}
+                      fill
+                      className="object-cover"
+                      sizes="25vw"
+                    />
+                  </div>
+                  <CardContent className="pt-3">
+                    <p className="text-xs font-medium group-hover:text-accent transition-colors">
+                      {fp.title}
+                    </p>
+                  </CardContent>
+                </Card>
               </Link>
             ))}
           </div>
