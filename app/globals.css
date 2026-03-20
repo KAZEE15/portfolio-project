@@ -10,7 +10,7 @@
   --color-foreground: #FFFFFF;
   --color-box: #174D7E;
   --color-glow: #174D7E;
-  --color-footer: #060B18;
+  --color-footer: #221E1E;
   --color-accent: #54A9F3;
   --color-muted: #94a3b8;
 
@@ -54,6 +54,44 @@ body {
 .glow-border {
   box-shadow: 0 0 15px rgba(23, 77, 126, 0.5), 0 0 30px rgba(23, 77, 126, 0.2);
   border: 1px solid rgba(23, 77, 126, 0.6);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.glow-border:hover {
+  box-shadow: 0 0 20px rgba(84, 169, 243, 0.4), 0 0 40px rgba(84, 169, 243, 0.15);
+  border-color: rgba(84, 169, 243, 0.5);
+}
+
+/* Page slide-up transition */
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-transition {
+  animation: pageFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Staggered section reveal */
+@keyframes sectionReveal {
+  from { opacity: 0; transform: translateY(16px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.section-reveal {
+  animation: sectionReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.section-reveal-delay-1 {
+  animation: sectionReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+
+.section-reveal-delay-2 {
+  animation: sectionReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+.section-reveal-delay-3 {
+  animation: sectionReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;
 }
 
 /* ── Welcome intro animations ── */

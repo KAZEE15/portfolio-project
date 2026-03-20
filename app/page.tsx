@@ -4,11 +4,9 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { introHasPlayed, setIntroPlayed } from "@/lib/intro-state";
 
 type Phase = "intro" | "settling" | "ready";
-
-// Persists during client-side navigation, resets on full page reload
-let introHasPlayed = false;
 
 export default function HomePage() {
   const isReturnVisit = introHasPlayed;
@@ -27,7 +25,7 @@ export default function HomePage() {
     const t1 = setTimeout(() => setPhase("settling"), 4500);
     const t2 = setTimeout(() => {
       setPhase("ready");
-      introHasPlayed = true;
+      setIntroPlayed();
     }, 6200);
     return () => {
       clearTimeout(t1);
@@ -86,7 +84,7 @@ export default function HomePage() {
       {/* ════════ Welcome Overlay ════════ */}
       {!isReturnVisit && (
       <div
-        className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-background transition-all duration-[1.5s] ease-in-out ${
+        className={`fixed inset-0 z-[999] flex flex-col items-center justify-center bg-background transition-all duration-[1.5s] ease-in-out ${
           isSettledOrReady
             ? "opacity-0 pointer-events-none scale-[1.02]"
             : "opacity-100 scale-100"
