@@ -229,3 +229,64 @@ body {
 @utility animate-fadeInUp {
   animation: fadeInUp 0.7s ease-out both;
 }
+
+/* ── Floating blue dots (hero ambient particles) ── */
+
+@keyframes heroDotFloat {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: var(--dot-opacity, 0.4);
+  }
+  25% {
+    transform: translate(var(--dot-dx1, 12px), var(--dot-dy1, -18px)) scale(1.15);
+    opacity: calc(var(--dot-opacity, 0.4) + 0.15);
+  }
+  50% {
+    transform: translate(var(--dot-dx2, -8px), var(--dot-dy2, 14px)) scale(0.9);
+    opacity: var(--dot-opacity, 0.4);
+  }
+  75% {
+    transform: translate(var(--dot-dx3, 15px), var(--dot-dy3, -10px)) scale(1.1);
+    opacity: calc(var(--dot-opacity, 0.4) + 0.1);
+  }
+}
+
+@keyframes heroDotPulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(84, 169, 243, 0.3); }
+  50% { box-shadow: 0 0 12px rgba(84, 169, 243, 0.6), 0 0 24px rgba(84, 169, 243, 0.2); }
+}
+
+@utility animate-heroDotFloat {
+  animation: heroDotFloat var(--dot-duration, 8s) ease-in-out infinite, heroDotPulse var(--dot-pulse, 4s) ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* ── Hero accent line animation ── */
+@keyframes accentLineScan {
+  0% { transform: scaleX(0); transform-origin: left; }
+  50% { transform: scaleX(1); transform-origin: left; }
+  50.01% { transform-origin: right; }
+  100% { transform: scaleX(0); transform-origin: right; }
+}
+
+@utility animate-accentLineScan {
+  animation: accentLineScan 4s ease-in-out infinite;
+}
+
+/* ── Hero heading glow pulse ── */
+@keyframes headingGlow {
+  0%, 100% { text-shadow: 0 0 0px transparent; }
+  50% { text-shadow: 0 0 30px rgba(84, 169, 243, 0.15), 0 0 60px rgba(84, 169, 243, 0.08); }
+}
+
+@utility animate-headingGlow {
+  animation: headingGlow 5s ease-in-out infinite;
+}
+
+/* Skip all transitions/animations instantly (return visits) */
+.skip-transitions,
+.skip-transitions * {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}

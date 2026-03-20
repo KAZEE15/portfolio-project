@@ -55,7 +55,7 @@ export default function Navbar() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
+    <nav className="fixed bottom-8 left-1/2 z-50 -translate-x-1/2">
       <div className="glow-border flex items-center gap-1 rounded-full bg-background/90 px-2 py-2 backdrop-blur-md">
         {navLinks.map(({ label, href, icon }) => {
           const isActive =
