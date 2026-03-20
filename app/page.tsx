@@ -55,6 +55,25 @@ export default function HomePage() {
 
   const isSettledOrReady = phase === "settling" || phase === "ready";
   const isReady = phase === "ready";
+  // Hide morph signature after it reaches hero position
+  const [morphDone, setMorphDone] = useState(false);
+  useEffect(() => {
+    if (isSettledOrReady && !isReturnVisit) {
+      const t = setTimeout(() => setMorphDone(true), 1200);
+      return () => clearTimeout(t);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSettledOrReady]);
+
+  // Lock scroll during intro + morph (prevent scrollbar flash)
+  useEffect(() => {
+    if (!isReturnVisit && !morphDone) {
+      document.documentElement.classList.add("intro-playing");
+      return () => {
+        document.documentElement.classList.remove("intro-playing");
+      };
+    }
+  }, [isReturnVisit, morphDone]);
 
   // Floating blue dots configuration — stable across renders
   const heroDots = useMemo(
@@ -129,26 +148,10 @@ export default function HomePage() {
           }}
         />
 
-        {/* Centered signature with write-reveal animation */}
-        <div className="relative w-[75%] max-w-[650px] animate-introWriteReveal">
-          <Image
-            src="/Group.png"
-            alt=""
-            width={1400}
-            height={1000}
-            className="h-auto w-full object-contain"
-            style={{
-              filter:
-                "brightness(2.2) drop-shadow(0 0 20px rgba(84, 169, 243, 0.7)) drop-shadow(0 0 50px rgba(84, 169, 243, 0.3))",
-            }}
-            aria-hidden="true"
-            priority
-          />
-        </div>
-
         {/* Name text fades in after signature is drawn */}
         <p
-          className="mt-6 text-xs font-medium uppercase tracking-[0.4em] text-accent/60 animate-introText"
+          className="absolute left-1/2 -translate-x-1/2 text-xs font-medium uppercase tracking-[0.4em] text-accent/60 animate-introText"
+          style={{ top: "calc(50% + 12vw)" }}
         >
           Shanne Marvin Calimlim
         </p>
@@ -160,6 +163,44 @@ export default function HomePage() {
       </div>
       )}
 
+      {/* ════════ Morphing Signature (slides from intro center → hero bg position) ════════ */}
+      {!isReturnVisit && !morphDone && (
+        <div
+          className="pointer-events-none fixed right-0 z-[1000]"
+          style={{
+            top: "50%",
+            width: "75%",
+            maxWidth: "850px",
+            transform: isSettledOrReady
+              ? "translate(0, -50%)"
+              : "translate(calc(-50vw + 50%), -50%) scale(0.765)",
+            opacity: isSettledOrReady ? 0.15 : 1,
+            transition:
+              "transform 1s cubic-bezier(0.16, 1, 0.3, 1), opacity 1s cubic-bezier(0.16, 1, 0.3, 1)",
+            willChange: "transform, opacity",
+          }}
+        >
+          <div className={phase === "intro" ? "animate-introWriteReveal" : ""}>
+            <Image
+              src="/Group.png"
+              alt=""
+              width={1400}
+              height={1000}
+              className="h-auto w-full object-contain"
+              style={{
+                filter: isSettledOrReady
+                  ? "brightness(1) drop-shadow(0 0 0px transparent)"
+                  : "brightness(2.2) drop-shadow(0 0 20px rgba(84, 169, 243, 0.7)) drop-shadow(0 0 50px rgba(84, 169, 243, 0.3))",
+                transition: "filter 1s cubic-bezier(0.16, 1, 0.3, 1)",
+                willChange: "filter",
+              }}
+              aria-hidden="true"
+              priority
+            />
+          </div>
+        </div>
+      )}
+
       {/* ════════ Main Hero Section ════════ */}
       <section
         ref={heroRef}
@@ -169,7 +210,7 @@ export default function HomePage() {
         {/* ── Background: SMFC signature layers ── */}
         <div
           className={`pointer-events-none absolute inset-0 transition-opacity duration-[1.5s] ease-out ${
-            isSettledOrReady ? "opacity-100" : "opacity-0"
+            (isReturnVisit ? isSettledOrReady : morphDone) ? "opacity-100" : "opacity-0"
           }`}
           style={{
             transform: `translate(${parallaxX}px, ${parallaxY}px)`,
@@ -402,7 +443,9 @@ export default function HomePage() {
               </p>
               <div className="mt-2 flex gap-4">
                 <a
-                  href="#"
+                  href="https://www.linkedin.com/in/shanne-marvin-calimlim-6808a6306"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label="LinkedIn"
                   className="text-muted transition-all duration-300 hover:text-accent hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(84,169,243,0.5)]"
                 >
@@ -415,7 +458,9 @@ export default function HomePage() {
                   </svg>
                 </a>
                 <a
-                  href="#"
+                  href="https://discord.com/users/755772594195529767"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label="Discord"
                   className="text-muted transition-all duration-300 hover:text-accent hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(84,169,243,0.5)]"
                 >
@@ -428,7 +473,9 @@ export default function HomePage() {
                   </svg>
                 </a>
                 <a
-                  href="#"
+                  href="https://github.com/KAZEE15"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label="GitHub"
                   className="text-muted transition-all duration-300 hover:text-accent hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(84,169,243,0.5)]"
                 >

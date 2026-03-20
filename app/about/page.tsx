@@ -39,7 +39,7 @@ export default function AboutPage() {
         <div className="glow-border rounded-2xl bg-card/40 px-6 py-8 sm:px-10 sm:py-10">
           <div className="flex items-start gap-5 sm:gap-6">
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-accent/40 bg-background sm:h-16 sm:w-16">
-              <Image src="/spmadrid_logo.jpg" alt="S.P Madrid & Associates" width={64} height={64} className="h-full w-full object-cover" />
+              <Image src="/logos/spmadrid_logo.jpg" alt="S.P Madrid & Associates" width={64} height={64} className="h-full w-full object-cover" />
             </div>
             <div className="flex flex-1 flex-col gap-1 pt-1 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -81,7 +81,7 @@ export default function AboutPage() {
             {/* ─ TUP ─ */}
             <div className="flex items-start gap-5 sm:gap-6">
               <div className="relative z-10 h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-accent/40 bg-background sm:h-16 sm:w-16">
-                <Image src="/TUP_LOGO.png" alt="TUP" width={64} height={64} className="h-full w-full object-cover" />
+                <Image src="/logos/TUP_LOGO.png" alt="TUP" width={64} height={64} className="h-full w-full object-cover" />
               </div>
               <div className="flex flex-1 flex-col gap-1 pt-1 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -129,7 +129,7 @@ export default function AboutPage() {
             {/* ─ Zuitt ─ */}
             <div className="flex items-start gap-5 sm:gap-6">
               <div className="relative z-10 h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-accent/40 bg-background sm:h-16 sm:w-16">
-                <Image src="/ZUITT_LOGO.png" alt="Zuitt" width={64} height={64} className="h-full w-full object-cover" />
+                <Image src="/logos/ZUITT_LOGO.png" alt="Zuitt" width={64} height={64} className="h-full w-full object-cover" />
               </div>
               <div className="flex flex-1 flex-col gap-1 pt-1 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -150,7 +150,7 @@ export default function AboutPage() {
             {/* ─ Roxas ─ */}
             <div className="flex items-start gap-5 sm:gap-6">
               <div className="relative z-10 h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-accent/40 bg-background sm:h-16 sm:w-16">
-                <Image src="/MARHS_LOGO.png" alt="MARHS" width={64} height={64} className="h-full w-full object-cover" />
+                <Image src="/logos/MARHS_LOGO.png" alt="MARHS" width={64} height={64} className="h-full w-full object-cover" />
               </div>
               <div className="flex flex-1 flex-col gap-1 pt-1 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -217,8 +217,8 @@ export default function AboutPage() {
               </p>
               <div className="glow-border rounded-2xl bg-card/40 px-6 py-8 sm:px-8 sm:py-10">
                 <div className="flex flex-wrap justify-center gap-10">
-                  <SkillItem name="FIGMA" logo="/Figma.png" />
-                  <SkillItem name="CANVA" logo="/Canva.png" />
+                  <SkillItem name="FIGMA" logo="/skills/Figma.png" />
+                  <SkillItem name="CANVA" logo="/skills/Canva.png" />
                 </div>
                 <p className="mt-8 text-center text-sm leading-relaxed text-muted/80 sm:text-left">
                   Tools I use to design intuitive interfaces and engaging
@@ -234,21 +234,21 @@ export default function AboutPage() {
               </p>
               <div className="glow-border rounded-2xl bg-card/40 px-6 py-8 sm:px-8 sm:py-10">
                 <div className="flex flex-wrap justify-center gap-10">
-                  <SkillItem name="HTML-5" logo="/HTML.png" />
-                  <SkillItem name="CSS" logo="/CSS.png" />
-                  <SkillItem name="JAVASCRIPT" logo="/Javascript.png" />
+                  <SkillItem name="HTML-5" logo="/skills/HTML.png" />
+                  <SkillItem name="CSS" logo="/skills/CSS.png" />
+                  <SkillItem name="JAVASCRIPT" logo="/skills/Javascript.png" />
                 </div>
                 <div className="mt-6 flex flex-wrap justify-center gap-10">
-                  <SkillItem name="REACT.JS" logo="/React.png" />
-                  <SkillItem name="NODE.JS" logo="/Nodejs.png" />
-                  <SkillItem name="PYTHON FLASK" logo="/Python.png" />
+                  <SkillItem name="REACT.JS" logo="/skills/React.png" />
+                  <SkillItem name="NODE.JS" logo="/skills/Nodejs.png" />
+                  <SkillItem name="PYTHON FLASK" logo="/skills/Python.png" />
                 </div>
                 <div className="mt-6 flex flex-wrap justify-center gap-10">
                   <SkillItem
                     name="GOOGLE AI STUDIO"
-                    logo="/GoogleStudio.png"
+                    logo="/skills/GoogleStudio.png"
                   />
-                  <SkillItem name="GOOGLE COLAB" logo="/GoogleCollab.png" />
+                  <SkillItem name="GOOGLE COLAB" logo="/skills/GoogleCollab.png" />
                 </div>
                 <p className="mt-8 text-center text-sm leading-relaxed text-muted/80">
                   The technologies I apply to develop dynamic, scalable, and
@@ -268,14 +268,14 @@ export default function AboutPage() {
                   <div className="flex flex-col items-center gap-2">
                     <div className="flex gap-3">
                       <Image
-                        src="/GIt.png"
+                        src="/skills/GIt.png"
                         alt="Git"
                         width={80}
                         height={80}
                         className="h-20 w-20 object-contain"
                       />
                       <Image
-                        src="/Github.png"
+                        src="/skills/Github.png"
                         alt="GitHub"
                         width={80}
                         height={80}
@@ -287,10 +287,10 @@ export default function AboutPage() {
                     </span>
                   </div>
 
-                  <SkillItem name="POSTGRESQL" logo="/Postgre.png" />
+                  <SkillItem name="POSTGRESQL" logo="/skills/Postgre.png" />
                 </div>
                 <div className="mt-6 flex justify-center">
-                  <SkillItem name="POSTMAN" logo="/Postman.png" />
+                  <SkillItem name="POSTMAN" logo="/skills/Postman.png" />
                 </div>
                 <p className="mt-8 text-center text-sm leading-relaxed text-muted/80">
                   Core platforms I rely on for version control, API testing, and
