@@ -1,7 +1,9 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { introHasPlayed } from "@/lib/intro-state";
 
 const navLinks = [
   {
@@ -53,9 +55,33 @@ const navLinks = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const isHome = pathname === "/";
+
+  // On home page, hide navbar during intro animation
+  const [visible, setVisible] = useState(!isHome || introHasPlayed);
+  useEffect(() => {
+    if (!isHome) {
+      setVisible(true);
+      return;
+    }
+    if (introHasPlayed) {
+      setVisible(true);
+      return;
+    }
+    // Wait for intro to finish (~6.2s) then fade in
+    const t = setTimeout(() => setVisible(true), 6300);
+    return () => clearTimeout(t);
+  }, [isHome]);
 
   return (
-    <nav className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
+    <nav
+      className={`fixed left-1/2 z-50 -translate-x-1/2 transition-all duration-700 ease-out ${
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+      }`}
+      style={{
+        top: isHome ? "calc(100dvh - 5rem)" : "1rem",
+      }}
+    >
       <div className="glow-border flex items-center gap-1 rounded-full bg-background/90 px-2 py-2 backdrop-blur-md">
         {navLinks.map(({ label, href, icon }) => {
           const isActive =
@@ -67,10 +93,10 @@ export default function Navbar() {
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold uppercase tracking-wide transition-colors ${
+              className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold uppercase transition-all duration-200 ${
                 isActive
-                  ? "bg-white text-background"
-                  : "text-muted hover:text-foreground"
+                  ? "bg-accent text-white shadow-[0_0_12px_rgba(84,169,243,0.4)]"
+                  : "text-muted hover:bg-white/5 hover:text-foreground"
               }`}
             >
               {icon}

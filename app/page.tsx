@@ -1,28 +1,37 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { introHasPlayed, setIntroPlayed } from "@/lib/intro-state";
 
 type Phase = "intro" | "settling" | "ready";
 
 export default function HomePage() {
-  const [phase, setPhase] = useState<Phase>("intro");
+  const isReturnVisit = introHasPlayed;
+  const [phase, setPhase] = useState<Phase>(isReturnVisit ? "settling" : "intro");
   const heroRef = useRef<HTMLElement>(null);
   const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
   const rafRef = useRef<number>(0);
 
-  // Phase timeline
   useEffect(() => {
-    // Intro: write-reveal plays for 4.5s center-screen
+    if (isReturnVisit) {
+      // Skip overlay, trigger content entrance with a short delay
+      const t = setTimeout(() => setPhase("ready"), 100);
+      return () => clearTimeout(t);
+    }
+    // Phase timeline (first visit / full reload)
     const t1 = setTimeout(() => setPhase("settling"), 4500);
-    // Settling → ready: overlay dissolves, background sig appears, content enters
-    const t2 = setTimeout(() => setPhase("ready"), 6200);
+    const t2 = setTimeout(() => {
+      setPhase("ready");
+      setIntroPlayed();
+    }, 6200);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Throttled mouse tracking (only active in ready phase)
@@ -46,26 +55,60 @@ export default function HomePage() {
 
   const isSettledOrReady = phase === "settling" || phase === "ready";
   const isReady = phase === "ready";
+  // Hide morph signature after it reaches hero position
+  const [morphDone, setMorphDone] = useState(false);
+  useEffect(() => {
+    if (isSettledOrReady && !isReturnVisit) {
+      const t = setTimeout(() => setMorphDone(true), 1200);
+      return () => clearTimeout(t);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSettledOrReady]);
+
+  // Lock scroll during intro + morph (prevent scrollbar flash)
+  useEffect(() => {
+    if (!isReturnVisit && !morphDone) {
+      document.documentElement.classList.add("intro-playing");
+      return () => {
+        document.documentElement.classList.remove("intro-playing");
+      };
+    }
+  }, [isReturnVisit, morphDone]);
+
+  // Floating blue dots configuration — stable across renders
+  const heroDots = useMemo(
+    () =>
+      Array.from({ length: 14 }, (_, i) => ({
+        id: i,
+        size: 3 + (i % 4) * 2, // 3–9px
+        x: 8 + ((i * 7 + 13) % 84), // spread 8–92%
+        y: 5 + ((i * 11 + 7) % 90), // spread 5–95%
+        opacity: 0.2 + (i % 5) * 0.08,
+        duration: 6 + (i % 5) * 2.5, // 6–16s
+        pulse: 3 + (i % 4) * 1.2,
+        delay: (i * 0.7) % 5,
+        // Unique drift offsets per dot
+        dx1: 8 + (i % 3) * 6,
+        dy1: -(10 + (i % 4) * 5),
+        dx2: -(6 + (i % 5) * 4),
+        dy2: 8 + (i % 3) * 6,
+        dx3: 10 + (i % 4) * 4,
+        dy3: -(6 + (i % 3) * 5),
+      })),
+    []
+  );
 
   return (
     <>
       {/* ════════ Welcome Overlay ════════ */}
+      {!isReturnVisit && (
       <div
-        className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-background transition-all duration-[1.5s] ease-in-out ${
+        className={`fixed inset-0 z-[999] flex flex-col items-center justify-center bg-background transition-all duration-[1.5s] ease-in-out ${
           isSettledOrReady
             ? "opacity-0 pointer-events-none scale-[1.02]"
             : "opacity-100 scale-100"
         }`}
       >
-        {/* Vignette */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.7) 100%)",
-          }}
-        />
-
         {/* Horizontal light sweep */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="animate-introSweep absolute h-[1px] w-full top-1/2 -translate-y-1/2"
@@ -105,26 +148,10 @@ export default function HomePage() {
           }}
         />
 
-        {/* Centered signature with write-reveal animation */}
-        <div className="relative w-[75%] max-w-[650px] animate-introWriteReveal">
-          <Image
-            src="/Group.png"
-            alt=""
-            width={1400}
-            height={1000}
-            className="h-auto w-full object-contain"
-            style={{
-              filter:
-                "brightness(2.2) drop-shadow(0 0 20px rgba(84, 169, 243, 0.7)) drop-shadow(0 0 50px rgba(84, 169, 243, 0.3))",
-            }}
-            aria-hidden="true"
-            priority
-          />
-        </div>
-
         {/* Name text fades in after signature is drawn */}
         <p
-          className="mt-6 text-xs font-medium uppercase tracking-[0.4em] text-accent/60 animate-introText"
+          className="absolute left-1/2 -translate-x-1/2 text-xs font-medium uppercase tracking-[0.4em] text-accent/60 animate-introText"
+          style={{ top: "calc(50% + 12vw)" }}
         >
           Shanne Marvin Calimlim
         </p>
@@ -134,6 +161,45 @@ export default function HomePage() {
           <div className="h-full bg-accent/50 animate-introProgress rounded-full" />
         </div>
       </div>
+      )}
+
+      {/* ════════ Morphing Signature (slides from intro center → hero bg position) ════════ */}
+      {!isReturnVisit && !morphDone && (
+        <div
+          className="pointer-events-none fixed right-0 z-[1000]"
+          style={{
+            top: "50%",
+            width: "75%",
+            maxWidth: "850px",
+            transform: isSettledOrReady
+              ? "translate(0, -50%)"
+              : "translate(calc(-50vw + 50%), -50%) scale(0.765)",
+            opacity: isSettledOrReady ? 0.15 : 1,
+            transition:
+              "transform 1s cubic-bezier(0.16, 1, 0.3, 1), opacity 1s cubic-bezier(0.16, 1, 0.3, 1)",
+            willChange: "transform, opacity",
+          }}
+        >
+          <div className={phase === "intro" ? "animate-introWriteReveal" : ""}>
+            <Image
+              src="/Group.png"
+              alt=""
+              width={1400}
+              height={1000}
+              className="h-auto w-full object-contain"
+              style={{
+                filter: isSettledOrReady
+                  ? "brightness(1) drop-shadow(0 0 0px transparent)"
+                  : "brightness(2.2) drop-shadow(0 0 20px rgba(84, 169, 243, 0.7)) drop-shadow(0 0 50px rgba(84, 169, 243, 0.3))",
+                transition: "filter 1s cubic-bezier(0.16, 1, 0.3, 1)",
+                willChange: "filter",
+              }}
+              aria-hidden="true"
+              priority
+            />
+          </div>
+        </div>
+      )}
 
       {/* ════════ Main Hero Section ════════ */}
       <section
@@ -144,7 +210,7 @@ export default function HomePage() {
         {/* ── Background: SMFC signature layers ── */}
         <div
           className={`pointer-events-none absolute inset-0 transition-opacity duration-[1.5s] ease-out ${
-            isSettledOrReady ? "opacity-100" : "opacity-0"
+            (isReturnVisit ? isSettledOrReady : morphDone) ? "opacity-100" : "opacity-0"
           }`}
           style={{
             transform: `translate(${parallaxX}px, ${parallaxY}px)`,
@@ -204,29 +270,106 @@ export default function HomePage() {
         {/* Gradient fade for readability */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background via-background/85 to-transparent" />
 
+        {/* ── Floating blue dots ── */}
+        <div
+          className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-[2s] ease-out ${
+            isReady ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            transform: `translate(${parallaxX * 0.4}px, ${parallaxY * 0.4}px)`,
+            transition: "transform 0.5s ease-out, opacity 2s ease-out",
+          }}
+        >
+          {heroDots.map((dot) => (
+            <div
+              key={dot.id}
+              className="absolute rounded-full animate-heroDotFloat"
+              style={{
+                width: `${dot.size}px`,
+                height: `${dot.size}px`,
+                left: `${dot.x}%`,
+                top: `${dot.y}%`,
+                background: `rgba(84, 169, 243, ${dot.opacity + 0.3})`,
+                boxShadow: `0 0 ${dot.size * 2}px rgba(84, 169, 243, ${dot.opacity})`,
+                animationDelay: `${dot.delay}s`,
+                "--dot-opacity": dot.opacity,
+                "--dot-duration": `${dot.duration}s`,
+                "--dot-pulse": `${dot.pulse}s`,
+                "--dot-dx1": `${dot.dx1}px`,
+                "--dot-dy1": `${dot.dy1}px`,
+                "--dot-dx2": `${dot.dx2}px`,
+                "--dot-dy2": `${dot.dy2}px`,
+                "--dot-dx3": `${dot.dx3}px`,
+                "--dot-dy3": `${dot.dy3}px`,
+              } as React.CSSProperties}
+            />
+          ))}
+        </div>
+
+        {/* ── Subtle dot-grid pattern overlay ── */}
+        <div
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-[2s] ease-out ${
+            isReady ? "opacity-[0.03]" : "opacity-0"
+          }`}
+          style={{
+            backgroundImage:
+              "radial-gradient(circle, rgba(84,169,243,0.8) 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
+          }}
+        />
+
         {/* ── Hero Content ── */}
         <div className="relative mx-auto flex w-full max-w-6xl items-center gap-8">
           {/* Left — cutout image */}
           <div
-            className={`hidden shrink-0 sm:flex sm:w-[380px] sm:items-start sm:-mt-16 lg:w-[480px] transition-all duration-[1s] ease-out ${
+            className={`hidden shrink-0 sm:flex sm:w-[380px] sm:items-start sm:-mt-16 lg:w-[480px] transition-all duration-[1s] ease-out relative ${
               isReady
                 ? "opacity-100 translate-x-0"
                 : "opacity-0 -translate-x-8"
             }`}
             style={{ transitionDelay: "0.1s" }}
           >
+            {/* Subtle radial glow behind the person */}
+            <div
+              className="absolute inset-0 -z-10"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 55%, rgba(84,169,243,0.06) 0%, rgba(84,169,243,0.02) 40%, transparent 70%)",
+                filter: "blur(30px)",
+                transform: "scale(1.2)",
+              }}
+            />
             <Image
               src="/self.png"
               alt="Shanne Marvin Calimlim"
               width={480}
               height={720}
-              className="h-auto w-full object-contain drop-shadow-2xl"
+              className="h-auto w-full object-contain"
+              style={{
+                filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.3))",
+              }}
               priority
             />
           </div>
 
           {/* Right — text content with staggered entrance */}
           <div className="flex flex-1 flex-col justify-center">
+            {/* Animated accent line */}
+            <div
+              className={`mb-4 h-[2px] w-16 overflow-hidden rounded-full transition-all duration-700 ease-out ${
+                isReady ? "opacity-100 w-16" : "opacity-0 w-0"
+              }`}
+              style={{ transitionDelay: "0.15s" }}
+            >
+              <div
+                className="h-full w-full animate-accentLineScan rounded-full"
+                style={{
+                  background:
+                    "linear-gradient(90deg, transparent, rgba(84,169,243,0.8), transparent)",
+                }}
+              />
+            </div>
+
             <p
               className={`text-lg font-bold uppercase tracking-widest text-accent transition-all duration-700 ease-out ${
                 isReady
@@ -238,7 +381,7 @@ export default function HomePage() {
               Web Developer &bull; AI Engineer
             </p>
             <h1
-              className={`mt-2 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl transition-all duration-700 ease-out ${
+              className={`mt-2 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl animate-headingGlow transition-all duration-700 ease-out ${
                 isReady
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-6"
@@ -300,7 +443,9 @@ export default function HomePage() {
               </p>
               <div className="mt-2 flex gap-4">
                 <a
-                  href="#"
+                  href="https://www.linkedin.com/in/shanne-marvin-calimlim-6808a6306"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label="LinkedIn"
                   className="text-muted transition-all duration-300 hover:text-accent hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(84,169,243,0.5)]"
                 >
@@ -313,7 +458,9 @@ export default function HomePage() {
                   </svg>
                 </a>
                 <a
-                  href="#"
+                  href="https://discord.com/users/755772594195529767"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label="Discord"
                   className="text-muted transition-all duration-300 hover:text-accent hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(84,169,243,0.5)]"
                 >
@@ -326,7 +473,9 @@ export default function HomePage() {
                   </svg>
                 </a>
                 <a
-                  href="#"
+                  href="https://github.com/KAZEE15"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label="GitHub"
                   className="text-muted transition-all duration-300 hover:text-accent hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(84,169,243,0.5)]"
                 >
@@ -345,19 +494,32 @@ export default function HomePage() {
 
         {/* Mobile image */}
         <div
-          className={`absolute bottom-0 left-0 w-48 sm:hidden transition-all duration-[1s] ease-out ${
+          className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-64 sm:hidden transition-all duration-[1s] ease-out ${
             isReady
-              ? "opacity-60 translate-x-0"
-              : "opacity-0 -translate-x-6"
+              ? "opacity-80 translate-y-0"
+              : "opacity-0 translate-y-6"
           }`}
           style={{ transitionDelay: "0.15s" }}
         >
+          {/* Subtle mobile glow */}
+          <div
+            className="absolute inset-0 -z-10"
+            style={{
+              background:
+                "radial-gradient(ellipse at 50% 60%, rgba(84,169,243,0.06) 0%, rgba(84,169,243,0.02) 45%, transparent 70%)",
+              filter: "blur(25px)",
+              transform: "scale(1.3)",
+            }}
+          />
           <Image
             src="/self.png"
             alt="Shanne Marvin Calimlim"
-            width={200}
-            height={400}
+            width={260}
+            height={520}
             className="h-auto w-full object-contain object-bottom"
+            style={{
+              filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.25))",
+            }}
           />
         </div>
       </section>
